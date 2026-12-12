@@ -1,0 +1,12 @@
+.venv/
+data/
+tmp/
+runs/
+*.pt
+*.cache
+__pycache__/
+.DS_Store
+.env
+output/*.zip
+docs/plan_pierwotny.md
+output/*.html
