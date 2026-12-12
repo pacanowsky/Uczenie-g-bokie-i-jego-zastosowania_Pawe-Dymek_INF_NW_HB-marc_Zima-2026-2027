@@ -1,0 +1,32 @@
+{
+  "revision": "71fc44fa3358e5cbc0a59d574d38762aaefd676b",
+  "images": 710,
+  "groups": 557,
+  "clipped": [
+    "23945062_20211104_133557_241.jpg"
+  ],
+  "original_mixed_groups": 45,
+  "median_short_side_px": 49.2,
+  "boxes": 1512,
+  "source_ids": [
+    624,
+    888
+  ],
+  "splits": {
+    "train": {
+      "images": 495,
+      "groups": 389,
+      "boxes": 1051
+    },
+    "val": {
+      "images": 110,
+      "groups": 84,
+      "boxes": 251
+    },
+    "test": {
+      "images": 105,
+      "groups": 84,
+      "boxes": 210
+    }
+  }
+}
