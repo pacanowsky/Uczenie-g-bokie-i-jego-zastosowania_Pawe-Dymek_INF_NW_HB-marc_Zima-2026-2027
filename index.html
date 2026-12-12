@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FreshCheck • Kontrola jabłek</title>
+    <link rel="stylesheet" href="web/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <b
+          ><svg width="35" height="35" viewBox="0 0 40 40">
+            <rect width="40" height="40" rx="12" fill="#164f40" />
+            <path d="M9 22 Q8 10 30 9 Q32 33 12 30" fill="#c3ef81" />
+            <path
+              d="M9 20l7 7 11-13"
+              fill="none"
+              stroke="#164f40"
+              stroke-width="3"
+            /></svg
+          >FreshCheck</b
+        >
+        <nav aria-label="Widok aplikacji">
+          <button data-tab="inspect" aria-pressed="true">Inspekcja</button>
+          <button data-tab="belt">Sortowanie</button>
+          <button data-tab="report">Eksperyment</button>
+        </nav>
+        <small class="tag">YOLO11n · RGB</small>
+      </header>
+      <div id="inspect">
+        <div class="row hero">
+          <div>
+            <h1>Kontrola powierzchni jabłka</h1>
+            <p>
+              Wybierz przykład, dodaj zdjęcia jednego jabłka lub film z jednego
+              obrotu.
+            </p>
+          </div>
+          <label class="upload"
+            >＋ Dodaj pliki<input
+              id="files"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+              multiple
+          /></label>
+        </div>
+        <div class="inspection">
+          <section class="photo">
+            <div class="row">
+              <small id="source">Zdjęcie walidacyjne</small
+              ><button id="showBoxes" aria-pressed="true">Ukryj ramki</button>
+            </div>
+            <canvas
+              id="image"
+              width="900"
+              height="800"
+              aria-label="Zdjęcie jabłka z ramkami wykrytych zmian"
+            ></canvas>
+            <div id="frames"></div>
+          </section>
+          <div class="right">
+            <section>
+              <div class="row">
+                <h2>Wynik inspekcji</h2>
+                <i id="dot"></i>
+              </div>
+              <p role="status" id="status">Ładowanie modelu…</p>
+              <div class="metrics">
+                <div>
+                  <small>Ramki w kadrze</small><strong id="number">–</strong>
+                </div>
+                <div>
+                  <small>Najwyższy wynik</small><strong id="peak">–</strong>
+                </div>
+              </div>
+              <div class="row">
+                <label for="cutoff">Próg detekcji</label
+                ><output id="cut"></output>
+              </div>
+              <input type="range" min="5" max="95" id="cutoff" value="35" />
+              <div class="row">
+                <button id="send" disabled>Na przenośnik →</button
+                ><button id="save" disabled>Zapisz CSV</button>
+              </div>
+              <p class="hint">
+                Próg zmienia ramki i plik CSV. Do sortowania trafia najwyższy
+                wynik każdego z 8 ujęć, niezależnie od tego suwaka. Użyj zdjęć
+                jednego jabłka lub filmu.
+              </p>
+            </section>
+            <section>
+              <div class="row">
+                <h2>Przykłady z SSDA</h2>
+                <small>Walidacja</small>
+              </div>
+              <div id="examples"></div>
+              <p class="hint">
+                Każde zdjęcie jest osobnym przykładem. Model wyszukuje zmiany
+                skórki. Nie ocenia przydatności do spożycia.
+              </p>
+            </section>
+          </div>
+        </div>
+      </div>
+      <div id="belt" hidden>
+        <div class="row hero">
+          <div>
+            <h1>Przenośnik rolkowy</h1>
+            <p><span id="mode">Symulacja na danych przykładowych</span></p>
+          </div>
+          <div class="tools">
+            <button id="pause">Ⅱ Pauza</button
+            ><button id="reset">Powtórz</button
+            ><button id="demo">Seria demo</button
+            ><select id="speed" aria-label="Tempo symulacji">
+              <option value=".5">0,5×</option>
+              <option selected value="1">1×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
+        </div>
+        <section class="line">
+          <div class="row">
+            <small id="live">● Linia w ruchu</small
+            ><small>Widok z góry · kierunek →</small>
+          </div>
+          <div class="scroll">
+            <canvas
+              id="scene"
+              width="2160"
+              height="650"
+              aria-label="Przenośnik rolkowy z kamerą i dwoma popychaczami"
+            ></canvas>
+          </div>
+        </section>
+        <div class="grid">
+          <section>
+            <div class="row">
+              <h2>Wynik wady na kolejnych ujęciach</h2>
+              <output id="fruit"></output>
+            </div>
+            <div class="bars" id="bars"></div>
+            <div class="row">
+              <label for="threshold">Próg odseparowania</label
+              ><output id="pct"></output>
+            </div>
+            <input type="range" min="30" max="99" value="70" id="threshold" />
+            <p id="rule"></p>
+          </section>
+          <section>
+            <div class="row">
+              <h2>Posortowane owoce</h2>
+              <output id="total"></output>
+            </div>
+            <div id="stats"></div>
+            <div id="event" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <p class="hint">
+          Kolor oznacza wybrany tor. W trybie demonstracyjnym wyniki są
+          przykładowe. W trybie YOLO animacja odtwarza jeden pomiar ośmiu ujęć.
+          Decyzja zapada po skanowaniu. Zmiana progu dotyczy kolejnych decyzji.
+        </p>
+      </div>
+      <div id="report" hidden>
+        <div class="hero">
+          <h1>Porównanie treningów</h1>
+          <p id="subtitle"></p>
+        </div>
+        <section class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Wariant</th>
+                <th>Rozmiar</th>
+                <th>Próby</th>
+                <th>mAP50</th>
+                <th>mAP50–95</th>
+              </tr>
+            </thead>
+            <tbody id="results"></tbody>
+          </table>
+          <p class="hint">
+            Podstawą wyboru jest średnia mAP50–95 na walidacji. Metryka
+            uwzględnia położenie ramek przy dziesięciu progach IoU.
+          </p>
+        </section>
+        <div class="grid">
+          <section>
+            <h2>Test wybranego modelu</h2>
+            <p id="testText"></p>
+          </section>
+          <section>
+            <h2>Ograniczenia</h2>
+            <p>
+              Zdjęcia Fuji pochodzą ze stanowiska z ciemnym tłem. Zbiór zawiera
+              wyłącznie zdjęcia z zaznaczoną wadą. Wyniki nie opisują
+              skuteczności odrzucania całych jabłek.
+            </p>
+          </section>
+        </div>
+      </div>
+      <footer>
+        Przetwarzanie lokalne w przeglądarce · SSDA, Bui Ngoc Han Nguyen,
+        <a href="https://doi.org/10.5281/zenodo.10957715">CC BY 4.0</a> ·
+        <a
+          href="https://github.com/pacanowsky/Uczenie-g-bokie-i-jego-zastosowania_Pawe-Dymek_INF_NW_HB-marc_Zima-2026-2027"
+          >Kod projektu</a
+        >
+        · YOLO11n / AGPL-3.0
+      </footer>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
+    <script src="web/results.js"></script>
+    <script src="web/detect.js"></script>
+    <script src="web/line.js"></script>
+    <script src="web/app.js"></script>
+  </body>
+</html>

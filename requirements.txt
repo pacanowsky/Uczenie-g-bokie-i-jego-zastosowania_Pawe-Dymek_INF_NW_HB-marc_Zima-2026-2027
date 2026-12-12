@@ -1,0 +1,12 @@
+Pillow>=10
+PyYAML>=6
+numpy>=1.26
+matplotlib>=3.8
+torch>=2.2
+torchvision>=0.17
+ultralytics==8.4.235
+onnx>=1.17
+onnxruntime>=1.20
+onnxslim>=0.1.50
+reportlab>=4
+ipykernel>=6
