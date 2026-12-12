@@ -611,7 +611,7 @@ lesson(
         ),
         (
             "Co pokazać na ekranie?",
-            "Otwórz index.html, zatrzymaj obraz, zmień próg i pokaż kolejną decyzję. Użyj przycisku „Od początku”, żeby odtworzyć tę samą serię. Liczby są zapisane w kodzie symulatora.",
+            "W zakładce „Sortowanie” wybierz „Seria demo”. Zatrzymaj obraz, zmień próg i kliknij „Powtórz”. Przykładowe liczby są zapisane w kodzie symulatora.",
         ),
     ],
     "Kontrola eksperymentu • System kierujący 100% owoców do człowieka nie spełnia celu automatyzacji.",
@@ -720,7 +720,7 @@ stats = stability()
 y = begin(
     "16   /   Walidacja",
     "Który model trafił do aplikacji?",
-    "Każdy wiersz opisuje trzy treningi. Dla każdego ziarna wybieramy epokę o najwyższej mAP50–95. Tabela pokazuje średnią i odchylenie standardowe z próby.",
+    "Średnia i odchylenie standardowe dla najlepszych epok trzech prób.",
 )
 y = table(
     y,
@@ -729,18 +729,18 @@ y = table(
         [g["name"], str(g["size"]), estimate(g, "ap50"), estimate(g, "ap")]
         for g in groups
     ],
-    [139, 70, 147, 147],
+    [143, 72, 144, 144],
 )
-c.drawImage("results/curves.png", 46, H - y - 201, width=503, height=201)
+c.drawImage("results/curves.png", 78, H - y - 175, width=438, height=175)
 y = block(
-    y + 223,
-    "Dlaczego patrzymy na prawy wykres?",
-    "Lewa krzywa opisuje dopasowanie ramek do danych treningowych. Po prawej sprawdzamy, czy model potrafi znaleźć i precyzyjnie obrysować zmiany na innych zdjęciach. Każda linia jest średnią z trzech prób w danej epoce.",
+    y + 192,
+    "Jak czytać wykresy?",
+    "Strata i mAP50–95 to średnie dla trzech ziaren w danej epoce.",
 )
 y = block(
     y,
     "Wybór wag",
-    f"Najwyższa średnia mAP50–95 wyniosła {number(best['ap'])}. Z tej grupy do aplikacji trafił środkowy wynik po uporządkowaniu trzech prób, czyli {run}. W ten sposób unikamy wybierania szczególnie udanego ziarna.",
+    f"Najlepsza średnia to {number(best['ap'])}. Spośród trzech prób wybraliśmy środkowy wynik tej grupy, czyli {run}.",
 )
 end(
     y,
@@ -757,7 +757,7 @@ def delta(value):
 lesson(
     "17   /   Trzy porównania",
     "Co dała każda zmiana?",
-    "Porównujemy każdy wariant z bazą. Różnice podajemy w punktach procentowych. Trzy ziarna pozwalają ocenić rozrzut, ale to wciąż jeden podział zdjęć.",
+    "Porównujemy średnie z trzech prób na jednym podziale zdjęć.",
     [
         (
             "1. Czy zmiana jasności i odbicie pomagają?",
@@ -765,11 +765,11 @@ lesson(
         ),
         (
             "2. Czy warto zacząć od gotowych wag?",
-            f"Przewaga wag wstępnych nad losowym startem wynosi {delta(base - scratch)} po wyborze epoki. Przy 495 zdjęciach sieć ma niewiele przykładów, z których może nauczyć się filtrów od podstaw. Dłuższy trening mógłby zmienić wynik.",
+            f"Przy 12 epokach gotowe wagi dały {delta(base - scratch)} względem losowego startu. Dłuższy trening mógłby zmienić wynik.",
         ),
         (
             "3. Czy warto zwiększyć obraz?",
-            f"Zmiana z 640 na 960 px dała {delta(large - base)} mAP50–95. Obraz ma 2,25 razy więcej pikseli. Tabela pokazuje koszt tej zmiany i czułość dla ramek o krótszym boku poniżej 42,5 px.",
+            f"Zmiana z 640 na 960 px dała {delta(large - base)} mAP50–95. Koszt obliczeń wzrósł ponad dwukrotnie. Czułość małych zmian liczymy dla krótszego boku poniżej 42,5 px.",
         ),
         (
             "#",
@@ -814,12 +814,12 @@ y = (
 y = block(
     y,
     "Skąd wziął się próg?",
-    f"Na walidacji sprawdziliśmy wartości od 5% do 95% co jeden punkt procentowy. Wybraliśmy najniższy próg z maksymalnym F1 równym {number(data['validation']['f1'])}. Potem oceniliśmy zamrożony model na 105 zdjęciach.",
+    f"Sprawdziliśmy progi od 5% do 95% co punkt procentowy. Wybraliśmy najniższy z maksymalnym F1 na walidacji, równym {number(data['validation']['f1'])}.",
 )
 y = block(
     y,
     "Jak policzono AP?",
-    "Na teście oceniamy wersję ONNX. Zachowujemy wyniki od 0,001 i stosujemy NMS przy IoU 0,70. Przypisujemy ramki w kolejności wyników i uśredniamy interpolowaną precyzję w 101 punktach czułości. Walidację treningową liczył Ultralytics.",
+    "ONNX, wyniki od 0,001, NMS przy IoU 0,70. Dopasowanie według malejącego wyniku. AP to średnia interpolowanej precyzji w 101 punktach czułości.",
 )
 end(
     y,
@@ -829,7 +829,7 @@ ext = data["external"]
 lesson(
     "19   /   Demonstracja",
     "Jak pokazać działanie sortera?",
-    "Zacznij od jednego zdjęcia. Kiedy publiczność zobaczy, co oznacza ramka, pokaż decyzję dla ośmiu kadrów i wyjaśnij ograniczenia.",
+    "Zacznij od jednej ramki. Potem pokaż decyzję dla całej sekwencji.",
     [
         (
             "1. Inspekcja",
@@ -837,11 +837,11 @@ lesson(
         ),
         (
             "2. Jeden pełny obrót",
-            "Dodaj film jednego jabłka albo osiem zdjęć ponumerowanych w kolejności obrotu. Program pobiera środkowy kadr każdego z ośmiu przedziałów czasu. Nierówny obrót zmienia odległości kątowe między zdjęciami.",
+            "Dodaj osiem ponumerowanych zdjęć albo film jednego obrotu. Program wybiera środek każdego z ośmiu przedziałów czasu.",
         ),
         (
             "3. Sortowanie",
-            "Kliknij „Na przenośnik”. Obserwuj słupki i popychacz. Zmień próg odseparowania i powtórz przejazd tej samej sztuki. W serii demo liczby są zapisane z góry. Przy własnych plikach pochodzą z detektora.",
+            "Kliknij „Na przenośnik”. Obserwuj słupki i popychacz. Zmień próg i powtórz przejazd. Seria demo korzysta z przykładowych liczb.",
         ),
         (
             "!",
